@@ -63,25 +63,6 @@ export const filenameToYear = (filename: string) =>
 export const filenameToDay = (filename: string) =>
   parseInt(basename(filename).substring(4, 6)) as Days;
 
-export const findUsingFilename = (filename: string): Solution => {
-  const year = filenameToYear(filename);
-  const day = filenameToDay(filename);
-  const match = registry[year]?.[day];
-  if (!match) {
-    throw new Error(`Failed to find puzzle using filename ${filename}`);
-  }
-  return match;
-};
-export const findTestUsingFilename = (filename: string, part: Part) => {
-  const year = filenameToYear(filename);
-  const day = filenameToDay(filename);
-  const match = testRegistry[year]?.[day]?.[part];
-  if (!match) {
-    throw new Error(`Failed to find puzzle tests using filename ${filename}`);
-  }
-  return match;
-};
-
 /**
  * Utility function for getting selected items out of registry
  * @param predicate

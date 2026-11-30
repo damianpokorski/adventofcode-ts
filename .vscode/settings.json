@@ -1,5 +1,4 @@
 {
-  "jestrunner.jestCommand": "npm run test --",
   "search.useIgnoreFiles": true,
   // Heavily opinionated vscode settings to enforce consistency
   // Enforce biome formatting
@@ -20,17 +19,18 @@
   // Hide gitignored files from explorer, you should have them
   "explorer.excludeGitIgnore": true,
   "window.commandCenter": false,
-  // Inlay type hints -
+  "js/ts.tsdk.path": "node_modules/typescript/lib",
+  "js/ts.tsdk.promptToUseWorkspaceVersion": true,
   "editor.inlayHints.enabled": "on",
-  "typescript.inlayHints.enumMemberValues.enabled": false,
-  "typescript.inlayHints.parameterNames.enabled": "none",
-  "typescript.inlayHints.functionLikeReturnTypes.enabled": false,
-  "typescript.inlayHints.variableTypes.enabled": false,
-  "typescript.inlayHints.parameterTypes.enabled": false,
-  "typescript.inlayHints.propertyDeclarationTypes.enabled": false,
+  "js/ts.inlayHints.enumMemberValues.enabled": false,
+  "js/ts.inlayHints.parameterNames.enabled": "none",
+  "js/ts.inlayHints.functionLikeReturnTypes.enabled": false,
+  "js/ts.inlayHints.variableTypes.enabled": false,
+  "js/ts.inlayHints.parameterTypes.enabled": false,
+  "js/ts.inlayHints.propertyDeclarationTypes.enabled": false,
   // Prefer barrel imports oven relative
-  "typescript.preferences.importModuleSpecifierEnding": "auto",
-  "typescript.preferences.importModuleSpecifier": "non-relative",
+  "js/ts.preferences.importModuleSpecifierEnding": "auto",
+  "js/ts.preferences.importModuleSpecifier": "non-relative",
   // Fix all and organise imports, remove unused
   "editor.codeActionsOnSave": {
     "source.fixAll.biome": "always",
@@ -43,11 +43,5 @@
   },
   "[typescript]": {
     "editor.defaultFormatter": "biomejs.biome"
-  },
-  "cSpell.words": [
-    "joltage",
-    "joltages",
-    "LSHIFT",
-    "RSHIFT"
-  ]
+  }
 }

@@ -1,7 +1,7 @@
 An over engineered project for running advent of code puzzles with minimal effort :) 
 
 ```sh
-npm run start -- --help
+bun run start -- --help
 ```
 
 ```sh
