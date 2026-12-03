@@ -78,11 +78,22 @@ export const getRegistryItems = (
   ).filter(([year, day]) => predicate(year, day));
 };
 
+export type TestCase = {
+  input: string[];
+  expectedResult: string;
+};
+
+export type TestOutcome = {
+  testsPassed: number;
+  total: number;
+  ok: boolean;
+};
+
 /** Registering test data */
-/* Year/Day/Part = [input[], expectedOutput] */
+/* Year/Day/Part = TestCase[] */
 export const testRegistry = {} as Record<
   Years,
-  Record<Days, Record<Part, [string[], string]>>
+  Record<Days, Record<Part, TestCase[]>>
 >;
 export const addTest = (
   filename: string,
@@ -92,17 +103,14 @@ export const addTest = (
 ) => {
   const year = filenameToYear(filename);
   const day = filenameToDay(filename);
-  // console.log({ filename, year, day, part, expectedResult });
-  if (!testRegistry[year]) {
-    testRegistry[year] = {} as Record<Days, Record<Part, [string[], string]>>;
-  }
 
-  if (!testRegistry[year][day]) {
-    testRegistry[year][day] = {} as Record<Part, [string[], string]>;
-  }
-  if (!testRegistry[year][day][part]) {
-    testRegistry[year][day][part] = [input, expectedResult];
-  }
+  testRegistry[year] =
+    testRegistry[year] ?? ({} as Record<Days, Record<Part, TestCase[]>>);
+  testRegistry[year][day] =
+    testRegistry[year][day] ?? ({} as Record<Part, TestCase[]>);
+  testRegistry[year][day][part] = testRegistry[year][day][part] ?? [];
+
+  testRegistry[year][day][part].push({ input, expectedResult });
 };
 
 /** Runs registered solution if found */
@@ -138,24 +146,34 @@ export const executeTest = async (
     throw new Error(`No solutions registered for year/day: ${year}/${day}`);
   }
 
-  // Execute test if available
-  if (testRegistry[year]?.[day]?.[part]) {
-    const [testInput, expectedResult] = testRegistry[year][day][part];
-    const testResult = await registry[year][day](part, testInput, {
+  // Execute tests if available
+  const testCases = testRegistry[year]?.[day]?.[part];
+  if (!testCases?.length) {
+    return undefined;
+  }
+
+  let testsPassed = 0;
+  for (const [index, { input, expectedResult }] of testCases.entries()) {
+    const testResult = await registry[year][day](part, input, {
       ...opts,
       isTest: true
     });
     if (testResult == expectedResult) {
-      return true;
+      testsPassed++;
+      continue;
     }
     if (opts.verbose) {
       console.log(
-        `${year} / ${day} - Test failed - expected ${expectedResult} received ${testResult}`
+        `${year} / ${day} / part ${part} - Test ${testCases.length > 1 ? ` ${index + 1}/${testCases.length} ` : ``}failed - expected ${expectedResult} received ${testResult}`
       );
     }
-    return false;
   }
-  return undefined;
+
+  return {
+    testsPassed,
+    total: testCases.length,
+    ok: testsPassed == testCases.length
+  } satisfies TestOutcome;
 };
 
 /**

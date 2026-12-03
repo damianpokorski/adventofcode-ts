@@ -37,8 +37,16 @@ export class Grid<T extends object | string | number | boolean> {
     return this.array.flat().filter(predicate);
   }
 
+  has(x: number, y: number) {
+    return this.array[y] ? this.array[y][x] !== undefined : false;
+  }
+
   get(x: number, y: number) {
     return this.array[y][x];
+  }
+
+  tryGet(x: number, y: number, fallback: T | undefined) {
+    return this.has(x, y) ? this.get(x, y) : fallback;
   }
 
   set(x: number, y: number, value: T) {

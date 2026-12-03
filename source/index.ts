@@ -1,5 +1,5 @@
-import { Argument, Option, program } from 'commander';
 import { cpSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { Argument, Option, program } from 'commander';
 import { terminal } from 'terminal-kit';
 import './solvers';
 import {
@@ -137,7 +137,7 @@ export const command = (command: string[]) => {
 
             const skipped = !(
               options.testsRequired == false ||
-              (options.testsRequired && testResult == true)
+              (options.testsRequired && testResult?.ok == true)
             );
 
             // Run the solver
@@ -149,16 +149,22 @@ export const command = (command: string[]) => {
             silence(false);
             const duration = (performance.now() - start).toFixed(2);
 
+            // Only show the pass counter once there is more than one test case
+            const testCount =
+              testResult != undefined && testResult.total > 1
+                ? `${testResult.testsPassed}/${testResult.total} `
+                : '';
+
             // Tabulate
             table.push([
               `${year}`,
               `${day}`,
               `${currentPart}`,
-              testResult == true
-                ? `🟩 ${testDuration}ms`
-                : testResult == false
-                  ? '🟥'
-                  : '',
+              testResult == undefined
+                ? ''
+                : testResult.ok
+                  ? `🟩 ${testCount}${testDuration}ms`
+                  : `🟥 ${testCount}`.trimEnd(),
               !skipped ? `${duration}ms` : '',
               result
             ]);
