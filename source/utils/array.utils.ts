@@ -84,6 +84,11 @@ declare global {
 
     combinations(size: number): Obliterated<T[]>;
     permutations(size: number): Obliterated<T[]>;
+    permutationsWithRepetition(size: number): Obliterated<T[]>;
+    bfs<T>(
+      getNeighbors: (node: T, depth: number) => Iterable<T>,
+      hash?: (node: T) => string | number
+    ): Obliterated<BfsStep<T>>;
 
     transpose(): T[];
     rotateClockwise(): T[];
@@ -256,6 +261,12 @@ interface Obliterated<T> {
   map: <U>(predicate: MapFunction<T, U>) => IterableIterator<U>;
 }
 
+export type BfsStep<T> = {
+  node: T;
+  depth: number;
+  parent?: BfsStep<T>;
+};
+
 const obliterated = <T>(it: IntoInterator<T>) => {
   return {
     iterator: it,
@@ -277,6 +288,72 @@ if (!Array.prototype.permutations) {
   };
 }
 
+if (!Array.prototype.permutationsWithRepetition) {
+  Array.prototype.permutationsWithRepetition = function <T>(
+    size: number
+  ): Obliterated<T[]> {
+    function* permutationsWithRepetition<T>(
+      items: T[],
+      size: number
+    ): Generator<T[]> {
+      if (size === 0) {
+        yield [];
+        return;
+      }
+      for (const item of items) {
+        for (const rest of permutationsWithRepetition(items, size - 1)) {
+          yield [item, ...rest];
+        }
+      }
+    }
+    return obliterated(permutationsWithRepetition<T>(this, size));
+  };
+}
+
+export const bfsPath = <T>(step: BfsStep<T>): T[] => {
+  const path: T[] = [];
+  for (let s: BfsStep<T> | undefined = step; s; s = s.parent) {
+    path.push(s.node);
+  }
+  return path.reverse();
+};
+
+if (!Array.prototype.bfs) {
+  Array.prototype.bfs = function <T>(
+    getNeighbors: (node: T, depth: number) => Iterable<T>,
+    hash?: (node: T) => string | number
+  ): Obliterated<BfsStep<T>> {
+    const key = hash ?? ((node: T) => node as unknown);
+
+    function* bfs(starts: T[]): Generator<BfsStep<T>> {
+      const visited = new Set<unknown>();
+      const queue: BfsStep<T>[] = [];
+
+      for (const start of starts) {
+        const k = key(start);
+        if (!visited.has(k)) {
+          visited.add(k);
+          queue.push({ node: start, depth: 0 });
+        }
+      }
+
+      // Index pointer instead of shift(), which is O(n)
+      for (let head = 0; head < queue.length; head++) {
+        const step = queue[head];
+        yield step;
+        for (const next of getNeighbors(step.node, step.depth)) {
+          const k = key(next);
+          if (!visited.has(k)) {
+            visited.add(k);
+            queue.push({ node: next, depth: step.depth + 1, parent: step });
+          }
+        }
+      }
+    }
+
+    return obliterated(bfs(this));
+  };
+}
 if (!Array.prototype.transpose) {
   Array.prototype.transpose = function <T>(): T {
     return this[0].map((_: T[], colIndex: number) =>
