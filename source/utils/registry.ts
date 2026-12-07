@@ -129,7 +129,7 @@ export const execute = async (
   }
 
   // Execute & Return particular solution
-  return await registry[year][day](part, input, opts);
+  return await registry[year][day](part, input, { ...opts, isTest: false });
 };
 
 /** Runs registered solution if found */

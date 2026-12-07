@@ -1,17 +1,22 @@
 import { Vector } from './vector.utils';
 
-const directions = [
+const orthogonal = [
   // Up down left right
   { x: 0, y: -1 },
   { x: 0, y: 1 },
   { x: -1, y: 0 },
-  { x: 1, y: 0 },
+  { x: 1, y: 0 }
+];
+
+const diagonals = [
   // Diagonals clockwise, starting top right
   { x: 1, y: -1 },
   { x: 1, y: 1 },
   { x: -1, y: 1 },
   { x: -1, y: -1 }
 ];
+
+const directions = [...orthogonal, ...diagonals];
 
 /* eslint-disable @typescript-eslint/prefer-for-of */
 export class Grid<T extends object | string | number | boolean> {
@@ -124,4 +129,34 @@ export class Grid<T extends object | string | number | boolean> {
       )
       .filter((x) => x !== undefined);
   };
+  getAdjacentDiagonal = (offsetX = 0, offsetY = 0) => {
+    return diagonals
+      .map(
+        (offset) => (this.array[offsetY + offset.y] ?? [])[offsetX + offset.x]
+      )
+      .filter((x) => x !== undefined);
+  };
+  getAdjacentOrthogonal = (offsetX = 0, offsetY = 0) => {
+    return orthogonal
+      .map(
+        (offset) => (this.array[offsetY + offset.y] ?? [])[offsetX + offset.x]
+      )
+      .filter((x) => x !== undefined);
+  };
+
+  mirrorX() {
+    return new Grid<T>(this.array.map((row) => [...row].reverse()));
+  }
+
+  mirrorY() {
+    return new Grid<T>([...this.array].reverse().map((row) => [...row]));
+  }
+
+  rotateClockwise() {
+    return this.transpose().mirrorX();
+  }
+
+  rotateCounterClockwise() {
+    return this.transpose().mirrorY();
+  }
 }
