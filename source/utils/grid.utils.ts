@@ -1,3 +1,4 @@
+import './array.utils';
 import { Vector } from './vector.utils';
 
 const orthogonal = [
@@ -17,6 +18,12 @@ const diagonals = [
 ];
 
 const directions = [...orthogonal, ...diagonals];
+
+export type GridWalk<T> = (
+  vector: Vector,
+  cell: T,
+  depth: number
+) => Iterable<Vector>;
 
 /* eslint-disable @typescript-eslint/prefer-for-of */
 export class Grid<T extends object | string | number | boolean> {
@@ -120,6 +127,38 @@ export class Grid<T extends object | string | number | boolean> {
         yield [new Vector(x, y), this.array[y][x]] as [Vector, T];
       }
     }
+  }
+
+  neighbours(vector: Vector) {
+    return orthogonal
+      .map((offset) => new Vector(vector.x + offset.x, vector.y + offset.y))
+      .filter((v) => this.has(v.x, v.y));
+  }
+
+  private starting(starts: Vector | Vector[]) {
+    return (Array.isArray(starts) ? starts : [starts]).filter((v) =>
+      this.has(v.x, v.y)
+    );
+  }
+
+  private reachable(vector: Vector, depth: number, next: GridWalk<T>) {
+    return [...next(vector, this.get(vector.x, vector.y), depth)].filter((n) =>
+      this.has(n.x, n.y)
+    );
+  }
+
+  bfs(starts: Vector | Vector[], next: GridWalk<T>) {
+    return this.starting(starts).bfs<Vector>(
+      (vector, depth) => this.reachable(vector, depth, next),
+      (vector) => vector.hash()
+    );
+  }
+
+  dfs(starts: Vector | Vector[], next: GridWalk<T>) {
+    return this.starting(starts).dfs<Vector>(
+      (vector, depth) => this.reachable(vector, depth, next),
+      (vector) => vector.hash()
+    );
   }
 
   getAdjacent = (offsetX = 0, offsetY = 0) => {

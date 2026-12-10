@@ -82,6 +82,7 @@ declare global {
     // Had enough writing map -> parseInt
     asNumbers(): number[];
 
+    // Cheeky iterator implementations
     combinations(size: number): Obliterated<T[]>;
     permutations(size: number): Obliterated<T[]>;
     permutationsWithRepetition(size: number): Obliterated<T[]>;
@@ -89,6 +90,10 @@ declare global {
       getNeighbors: (node: T, depth: number) => Iterable<T>,
       hash?: (node: T) => string | number
     ): Obliterated<BfsStep<T>>;
+    dfs<T>(
+      getNeighbors: (node: T, depth: number) => Iterable<T>,
+      hash?: (node: T) => string | number
+    ): Obliterated<DfsStep<T>>;
 
     transpose(): T[];
     rotateClockwise(): T[];
@@ -267,6 +272,8 @@ export type BfsStep<T> = {
   parent?: BfsStep<T>;
 };
 
+export type DfsStep<T> = BfsStep<T>;
+
 const obliterated = <T>(it: IntoInterator<T>) => {
   return {
     iterator: it,
@@ -354,6 +361,48 @@ if (!Array.prototype.bfs) {
     return obliterated(bfs(this));
   };
 }
+
+if (!Array.prototype.dfs) {
+  Array.prototype.dfs = function <T>(
+    getNeighbors: (node: T, depth: number) => Iterable<T>,
+    hash?: (node: T) => string | number
+  ): Obliterated<DfsStep<T>> {
+    const key = hash ?? ((node: T) => node as unknown);
+
+    function* dfs(starts: T[]): Generator<DfsStep<T>> {
+      const visited = new Set<unknown>();
+
+      const stack: DfsStep<T>[] = starts
+        .map((node) => ({ node, depth: 0 }))
+        .reverse();
+
+      while (stack.length > 0) {
+        const step = stack.pop()!;
+        const k = key(step.node);
+        if (visited.has(k)) {
+          continue;
+        }
+        visited.add(k);
+        yield step;
+
+        const neighbors = [...getNeighbors(step.node, step.depth)];
+        for (let i = neighbors.length - 1; i >= 0; i--) {
+          if (visited.has(key(neighbors[i]))) {
+            continue;
+          }
+          stack.push({
+            node: neighbors[i],
+            depth: step.depth + 1,
+            parent: step
+          });
+        }
+      }
+    }
+
+    return obliterated(dfs(this));
+  };
+}
+
 if (!Array.prototype.transpose) {
   Array.prototype.transpose = function <T>(): T {
     return this[0].map((_: T[], colIndex: number) =>
